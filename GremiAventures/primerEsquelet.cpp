@@ -16,12 +16,18 @@ public:
 		bonusPoder(bonusPoder) {
 	}
 
-	int getBonusPoder() {
-		return 0;
+	int getBonusPoder() const{
+		return bonusPoder;
+	}
+	string getNom() const {
+		return nom;
 	}
 
+	string getTipus() const {
+		return tipus;
+	}
 	void mostrar() {
-
+		cout << nom << "( " << tipus << ", +" << bonusPoder << ")" << endl;
 	}
 };
 
