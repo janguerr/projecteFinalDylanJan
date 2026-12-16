@@ -31,6 +31,10 @@ public:
 	}
 };
 
+const int MAX_OBJECTES = 5;
+const int VIDA_MAX = 100;
+const float EXP_NIVELL = 100;
+
 class Aventurer {
 private:
 	string nom;
@@ -38,7 +42,8 @@ private:
 	int vida;
 	float experiencia;
 	vector<Objecte> objectes;
-	bool enGrup;
+	string nomGrup;
+
 
 public:
 	Aventurer(string nom)
@@ -48,29 +53,114 @@ public:
 		experiencia(0),
 		enGrup(false) {
 	}
-
-	virtual int calcularPoder() {
-		return 0;
+	
+	virtual ~Aventurer() {
+		cout << "Aventurer " << nom << " eliminat" << endl;
 	}
 
+	virtual int calcularPoder() = 0;
+	virtual string getTipus() = 0;
+	virtual string descripcioAtac() = 0;
+	
 	virtual void mostrarInfo() {
+		cout << " Vida: " << vida << "/" << VIDA_MAX << endl;
+		if (nomGrup == "") { cout << "Sense grup" << endl; }
+		else { cout << "Grup: " << nomGrup << endl; }
 
+		if ((int)objectes.size() > 0) {
+			for (int i = 0; i < (int)objectes.size(); i++) {
+				objectes[i].mostrar();
+			}
+		}
+	}
+	
+	string getNom() const {
+		return nom;
 	}
 
-	bool afegirObjecte() {
-		return false;
+	int getNivell() const {
+		return nivell;
+	}
+
+	int getVida() const {
+		return vida;
+	}
+
+	float getExperiencia() const {
+		return experiencia;
+	}
+
+	string getGrup() const {
+		return nomGrup;
+	}
+
+	int getNumObjectes() const {
+		return (int)objectes.size();
+	}
+
+	bool estaEnGrup() {
+		return nomGrup != "";
+	}
+
+	void setNom(string nouNom) {
+		if (nouNom != "") {
+			nom = nouNom;
+		}
+	}
+
+	void setNomGrup(string nouGrup) {
+		nomGrup = nouGrup;
+	}
+
+	bool afegirObjecte(Objecte objecte) {
+		if ((int)objectes.size() >= MAX_OBJECTES) {
+			return false;	
+		}
+		objectes.push_back(objecte);
+		return true;
 	}
 
 	bool eliminarObjecte() {
+		for (int i = 0; i < (int)objectes.size(); i++) {
+			if (objectes[i].getNom() == nomObjecte) {
+				objectes.erase(objectes.begin() + i);
+				return true;
+			}
+		}
 		return false;
 	}
 
 	void utilitzarPocio() {
-
+		for (int i = 0; i < (int)objectes.size(); i++) {
+			if (objectes[i].getTipus() == "pocio") {
+				int vidaAbans = vida;
+				vida += objectes[i].getBonusPoder();
+				if (vida > VIDA_MAXIMA) {
+					vida = VIDA_MAX;
+					objectes.erase(objectes.begin() + i);
+					return vida - vidaAbans;
+				}
+			}
+		}
+		return 0;
 	}
 
-	void guanyarExperiencia() {
+	void guanyarExperiencia(float exp) {
+		experiencia += exp;
+		bool haPujat = false;
+		while (experiencia >= EXP_NIVELL) {
+			experiencia -= EXP_NIVELL;
+			nivell++;
+			haPujat = true;
+		}
+		return haPujat;
+	}
 
+	void rebreDany(int dany) {
+		vida -= dany;
+		if (vida < 0) {
+			vida = 0;
+		}
 	}
 };
 
