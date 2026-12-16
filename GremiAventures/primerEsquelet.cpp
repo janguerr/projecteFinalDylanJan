@@ -44,6 +44,16 @@ private:
 	vector<Objecte> objectes;
 	string nomGrup;
 
+protected:
+	int bonusObjectes() {
+		int total = 0;
+		for (int i = 0; i < (int)objectes.size(); i++) {
+			if (objectes[i].getTipus() != "pocio") {
+				total += objectes[i].getBonusPoder();
+			}
+		}
+		return total;
+	}
 
 public:
 	Aventurer(string nom)
@@ -169,17 +179,26 @@ private:
 	int forca;
 
 public:
-	Guerrer(string nom, int forca)
-		: Aventurer(nom),
+	Guerrer(string nom, int forca, int nivell = 1)
+		: Aventurer(nom, nivell),
 		forca(forca) {
 	}
 
 	int calcularPoder() override {
-		return 0;
+		return forca*2 + getNivell() * 5 + bonusObjectes();
+	}
+
+	string getTipus() override {
+		return "Guerrer";
+	}
+
+	string descripcioAtac() override {
+		return "Ataca amb la seva forca";
 	}
 
 	void mostrarInfo() override {
-
+		cout << "Guerrer " << getNom() << "| Nivell: " << getNivell() << " | Forca: " << forca << " | Poder: " << calcularPoder() << endl;
+		Aventurer::mostrarInfo();
 	}
 };
 
@@ -188,17 +207,26 @@ private:
 	int mana;
 
 public:
-	Mag(string nom, int mana)
-		: Aventurer(nom),
+	Mag(string nom, int mana, int nivell)
+		: Aventurer(nom, nivell),
 		mana(mana) {
 	}
 
 	int calcularPoder() override {
-		return 0;
+		return mana * 3 / 2 * getNivell() * 8 + bonusObjectes();
+	}
+
+	string getTipus() override {
+		return "Mag";
+	}
+
+	string descripcioAtac() override {
+		return "Llanca un encanteri";
 	}
 
 	void mostrarInfo() override {
-
+		cout << "Mag " << getNom() << "| Nivell: " << getNivell() << " | Mana: " << forca << " | Poder: " << calcularPoder() << endl;
+		Aventurer::mostrarInfo();
 	}
 };
 
@@ -207,19 +235,32 @@ private:
 	int precisio;
 
 public:
-	Arquer(string nom, int precisio)
-		: Aventurer(nom),
+	Arquer(string nom, int precisio, int nivell)
+		: Aventurer(nom, nivell),
 		precisio(precisio) {
 	}
 
 	int calcularPoder() override {
-		return 0;
+		return precisio * 2 + getNivell() * 4 + bonusObjectes();
+	}
+
+	string getTipus() override {
+		return "Arquer";
+	}
+
+	string descripcioAtac() override {
+		return "Dispara amb precisio";
 	}
 
 	void mostrarInfo() override {
-
+		cout << "Arquer " << getNom() << "| Nivell: " << getNivell() << " | Precisio: " << forca << " | Poder: " << calcularPoder() << endl;
+		Aventurer::mostrarInfo();
 	}
 };
+
+void mostrarFitxa(Aventurer& aventurer) {
+	aventurer.mostrarInfo();
+}
 
 class Missio {
 private:
