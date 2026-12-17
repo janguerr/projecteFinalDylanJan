@@ -539,6 +539,12 @@ public:
 		}
 	}
 
+	void llistarAventurers() {
+		for (int i = 0; i < (int)aventurers.size(); i++) {
+			mostrarFitxa(*aventurers[i]);
+		}
+	}
+
 	Aventurer* buscarAventurer(string nomA) {
 		for (int i = 0; i < (int)aventurers.size(); i++) {
 			if (aventurers[i]->getNom() == nomA) {
