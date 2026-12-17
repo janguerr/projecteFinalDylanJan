@@ -321,6 +321,9 @@ public:
 	}
 };
 
+const int COST_RECLUTAR = 50;
+CONST INT DANY_MISSIO_FALLIDA = 20;
+
 class Gremi {
 private:
 	string nom;
@@ -336,15 +339,63 @@ public:
 	}
 
 	~Gremi() {
-
+		for (int i = 0; i < (int)aventurers.size(); i++) {
+			delete aventurers[i];
+		}
+		for (int i = 0; i < (int)grups.size(); i++) {
+			delete grups[i];
+		}
+		for (int i = 0; i < (int)missions.size(); i++) {
+			delete missions[i];
+		}
 	}
 
-	bool reclutarAventurer() {
-		return false;
+	string getNom() {
+		return nom;
 	}
 
-	Aventurer buscarAventurer(string nom) {
-		return Aventurer(nom);
+	int getOr() {
+		return orGremi;
+	}
+
+	bool reclutarAventurer(Aventurer* nou, bool pagar = true) {
+		if (buscarAventurer(nou->getNom()) != nullptr || (pagar && orGremi < COST_RECLUTAR)) {
+			COUT << "ERROR: nom repetit o no hi ha prou or." << endl;
+			delete nou;
+			return false;
+		}
+		if (pagar) {
+			orGremi -= COST_RECLUTAR;
+			aventurers.push_back(nou);
+			return true;
+		}
+	}
+
+	Aventurer* buscarAventurer(string nomA) {
+		for (int i = 0; i < (int)aventurers.size(); i++) {
+			if (aventurers[i]->getNom() == nomA) {
+				return aventurers[i];
+			}
+		}
+		return nullptr;
+	}
+
+	Grup* buscarGrup(string nomG) {
+		for (int i = 0; i < (int)grups.size(); i++) {
+			if (grups[i]->getNom() == nomG) {
+				return grups[i];
+			}
+		}
+		return nullptr;
+	}
+
+	Missio* buscarMissio(string nomM) {
+		for (int i = 0; i < (int)missions.size(); i++) {
+			if (missions[i]->getNom() == nomM) {
+				return missions[i];
+			}
+		}
+		return nullptr;
 	}
 
 	bool eliminarAventurer(string nom) {
@@ -371,6 +422,12 @@ public:
 
 	string getNom() {
 		return nom;
+	}
+
+	void setNom(string nouNom) {
+		if (nouNom != "") {
+			nom = nouNom;
+		}
 	}
 };
 
