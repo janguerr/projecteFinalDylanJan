@@ -428,16 +428,64 @@ public:
 		return false;
 	}
 
-	int calcularPoderTotal() {
-		return 0;
+	void buidar() {
+		for (int i = 0; i < (int)membres.size(); i++) {
+			membres[i]->getNomGrup("");
+		}
+		vector<Aventurer*> buit;
+		membres = buit;
 	}
 
-	bool assignarMissio(Missio& missio) {
-		return false;
+	int calcularPoderTotal() {
+		int poderTotal = 0;
+		for (int i = 0; i < membres.size(); i++) {
+			Aventurer* a = *membres[i];
+			poderTotal += a->calcularPoder();
+		}
+		return poderTotal;
+	}
+
+	bool assignarMissio(Missio& novaMissio) {
+		if ((int)membres.size() == 0) {
+			cout << "ERROR: el grup ja te una missio assignada." << endl;
+			return false;
+		}
+		if (missio != nullptr) {
+			cout << "ERROR: el grup ja te una missio assignada." << endl;
+			return false;
+		}
+		if (novaMissio.estaDisponible() == false) {
+			cout << "ERROR: la missio no esta disponible." < endl;
+			return false;
+		}
+		missio = &novaMissio;
+		novaMissio.getEstat("Assignada");
+		return true;
+	}
+
+	void alliberarMissio() {
+		missio = nullptr;
 	}
 
 	void mostrar() {
-
+		cout << "Nom: " << nom << " (" << (int)membre.size() << "/ " << MAX_MEMBRES << ")";
+		if (missio == nulptr) {
+			cout << "Sense missio";
+		}
+		else {
+			cout << "missio " << missio->getNom();
+		}
+		if ((int)membres.size() == 0) {
+			cout << ": sense memebres." << endl;
+		}
+		for (int i = 0; i < (int)membres.size(); i++) {
+			cout << memebres[i]->getNom();
+			if (i < (int)membres.size() - 2) {
+				cout << ", ":
+			}
+			else if (i == (int)memebres.size() - 2) cout << " i ";
+		}
+		cout << "." << endl;
 	}
 };
 
