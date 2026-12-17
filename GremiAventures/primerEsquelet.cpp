@@ -1,7 +1,10 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <functional>
 using namespace std;
+
+enum class TipusObjecte{Arma, Armadura, Pocio};
 
 class Objecte {
 private:
@@ -26,8 +29,21 @@ public:
 	string getTipus() const {
 		return tipus;
 	}
+
+	string getNomTipus() const {
+		if (tipus == TipusObjecte::Arma) {
+			return "arma";
+		}
+		if (tipus == TipusObjecte::Armadura) {
+			return "armadura";
+		}
+		if (tipus == TipusObjecte::Arma) {
+			return "arma";
+		}
+	}
+
 	void mostrar() {
-		cout << nom << "( " << tipus << ", +" << bonusPoder << ")" << endl;
+		cout << "Nom: " << nom << "(" << getNomTipus() << ", + " << bonusPoder << ")" << endl;
 	}
 };
 
@@ -100,7 +116,7 @@ public:
 		return experiencia;
 	}
 
-	string getGrup() const {
+	string getNomGrup() const {
 		return nomGrup;
 	}
 
@@ -112,14 +128,18 @@ public:
 		return nomGrup != "";
 	}
 
-	void setNom(string nouNom) {
-		if (nouNom != "") {
-			nom = nouNom;
-		}
+	bool estaViu()const {
+		return vida > 0;
 	}
 
-	void setNomGrup(string nouGrup) {
+	void entrarGrup(string nouGrup) {
 		nomGrup = nouGrup;
+		enGrup = true;
+	}
+
+	void sortirGrup() {
+		nomGrup = "";
+		enGrup = false;
 	}
 
 	bool afegirObjecte(Objecte objecte) {
@@ -127,13 +147,20 @@ public:
 			return false;	
 		}
 		objectes.push_back(objecte);
+		numObjectes++;
 		return true;
 	}
 
 	bool eliminarObjecte() {
 		for (int i = 0; i < (int)objectes.size(); i++) {
 			if (objectes[i].getNom() == nomObjecte) {
-				objectes.erase(objectes.begin() + i);
+				vector<Objecte> nous;
+				for (int j = 0; j < (int)objectes.size(); j++) {
+					if (j != i) {
+						nous.push_back(objectes[j]);
+					}
+				}
+				objectes = nous;
 				return true;
 			}
 		}
@@ -147,7 +174,13 @@ public:
 				vida += objectes[i].getBonusPoder();
 				if (vida > VIDA_MAXIMA) {
 					vida = VIDA_MAX;
-					objectes.erase(objectes.begin() + i);
+					vector <Objecte> nous;
+					for (int j = 0; j < (int)objectes.size(); j++) {
+						if (j != i) {
+							nous.push_back(objectes[j]);
+						}
+					}
+					objectes = nous;
 					return vida - vidaAbans;
 				}
 			}
@@ -279,14 +312,49 @@ public:
 		estat("Disponible") {
 	}
 
-	bool completar() {
-		return false;
+	string getNom() const {
+		return nom;
+	}
+
+	int getDificultat() const {
+		return dificultat;
+	}
+
+	int getRecompensaOr() const {
+		return recompensaOr;
+	}
+
+	float getRecompensaExp() const {
+		return recompensaExp;
+	}
+
+	string getEstat() const {
+		return estat;
+	}
+
+	void setEstat(string nouEstat) {
+		estat = nouEstat;
+	}
+
+	void completar(bool exit) {
+		if (exit) {
+			estat = "Completada";
+		}
+		else {
+			estat = "Fallida";
+		}
 	}
 
 	bool estaDisponible() {
-		return false;
+		return estat == "Disponible";
+	}
+
+	void mostrar() {
+		cout << "Nom: " << nom << " | Dificultat: " << dificultat << " | Recompensa: " << recompensaOr << " d'or i " << recompensExp << " XP[" << estat << "]" << endl;
 	}
 };
+
+const int MAX_MEMBRES = 4;
 
 class Grup {
 private:
@@ -297,27 +365,127 @@ private:
 public:
 	Grup(string nom)
 		: nom(nom),
-		missio(0) {
+		missio(nullptr) {
 	}
 
-	void afegirMembre(Aventurer& aventurer) {
-
+	string getNom() {
+		return nom;
 	}
 
-	bool eleminarMembre(string nom) {
+	Missio* getMissio() {
+		return missio;
+	}
+
+	int getNumMembres() {
+		return (int)membres.size();
+	}
+
+	vector<Aventurer*>& getMembres() {
+		return membres;
+	}
+
+	bool afegirMembre(Aventurer& aventurer) {
+		if ((int)membres.size() >= MAX_MEMBRES) {
+			cout << "ERROR: el grup ja te " << MAX_MEMBRES << " membres (maxim)." << endl;
+			return false;
+		}
+		if (aventurer.estaEnGrup()) {
+			cout << "ERROR: " << aventurer.getNom() << " ja pertany al grup " << aventurer.getNomGrup() << "." << endl;
+			return false;
+		}
+		if (missio != nullptr) {
+			cout << "ERROR: no es poden canviar memebres d'un grup amb missio." << endl;
+			return false;
+		}
+		if (aventurer.getVida() == 0) {
+			cout << "ERROR: " << aventurer.getNom() << " no te vida i no pot unir-se al grup." << endl;
+			return false;
+		}
+		membres.push_back(&aventurer);
+		aventurer.setNomGrup(nom);
+		return true;
+	}
+
+	bool eleminarMembre(string nomAventurer) {
+		if (missio != nullptr) {
+			cout << "ERROR: no es poden canviar memebres d'un grup amb missio." << endl;
+			return false;
+		}
+		for (int i = 0; i < (int)membres.size(); i++) {
+			if (membres[i]->getNom() == nomAventurer) {
+				membres[i]->getNomGrup("");
+				vector <Aventurer*> nous;
+				for (int j = 0; j < (int)membres.size(); j++) {
+					if (j != i) {
+						nous.push_back(membres[j]);
+					}
+				}
+				membres = nous;
+				return true;
+			}
+		}
+		cout << "ERROR: " << nomAventurer << " no es d'aquest grup." << endl;
 		return false;
+	}
+
+	void buidar() {
+		for (int i = 0; i < (int)membres.size(); i++) {
+			membres[i]->getNomGrup("");
+		}
+		vector<Aventurer*> buit;
+		membres = buit;
 	}
 
 	int calcularPoderTotal() {
-		return 0;
+		int poderTotal = 0;
+		for (int i = 0; i < membres.size(); i++) {
+			Aventurer* a = *membres[i];
+			poderTotal += a->calcularPoder();
+		}
+		return poderTotal;
 	}
 
-	bool assignarMissio(Missio& missio) {
-		return false;
+	bool assignarMissio(Missio& novaMissio) {
+		if ((int)membres.size() == 0) {
+			cout << "ERROR: el grup ja te una missio assignada." << endl;
+			return false;
+		}
+		if (missio != nullptr) {
+			cout << "ERROR: el grup ja te una missio assignada." << endl;
+			return false;
+		}
+		if (novaMissio.estaDisponible() == false) {
+			cout << "ERROR: la missio no esta disponible." < endl;
+			return false;
+		}
+		missio = &novaMissio;
+		novaMissio.getEstat("Assignada");
+		return true;
+	}
+
+	void alliberarMissio() {
+		missio = nullptr;
 	}
 
 	void mostrar() {
-
+		cout << "Nom: " << nom << " (" << (int)membre.size() << "/ " << MAX_MEMBRES << ")";
+		if (missio == nulptr) {
+			cout << "Sense missio";
+		}
+		else {
+			cout << "missio " << missio->getNom();
+		}
+		if ((int)membres.size() == 0) {
+			cout << ": sense memebres." << endl;
+		}
+		for (int i = 0; i < (int)membres.size(); i++) {
+			cout << memebres[i]->getNom();
+			if (i < (int)membres.size() - 2) {
+				cout << ", ":
+			}
+			else if (i == (int)memebres.size() - 2) cout << " i ";
+		}
+		cout << "." << endl;
 	}
 };
 
