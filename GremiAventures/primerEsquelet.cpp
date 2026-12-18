@@ -572,8 +572,52 @@ public:
 		return nullptr;
 	}
 
-	bool eliminarAventurer(string nom) {
+	bool eliminarAventurer(string nomA) {
+		for (int i = 0; i < (int)aventurers.size(); i++) {
+			if (aventurers[i]->getNom() != nomA) {
+				continue;
+			}
+			Grup* g = buscarGrup(aventurers[i]->getNomGrup()) {
+				if (g != nullptr && g->getMissio() != nullptr) {
+					cout << "ERROR:" << nomA << "esta en un grup que fa una missio." << endl;
+					return false;
+				}
+			}
+			if (g != null) {
+				g->eliminaMembre(nomA);
+			}
+			delete aventurers[i];
+
+			vector<Aventurer*>nou;
+			for (int j = 0; j < (int)aventurer.size(); j++) {
+				if (j != i) {
+					nou.push_back(aventurers[j]);
+				}
+			}
+			aventurers = nou;
+
+			orGremi += COST_RECLUTAR / 2;
+			cout << nomA << " ha deixat el gremi.";
+			return true;
+		}
+		cout << "No hi ha cap aventurer amb aquest nom." << endl;
 		return false;
+	}
+
+	void mostrarRanquing() {
+		vector<Aventurer*>v = aventurers;
+		for (int i = 0; i < v.size(); i++) {
+			for (int j = 0; j < (int)v.size(); j++) {
+				if (v[j]->calcularPoder() > v[i]->calcularPoder()) {
+					Aventurer* aux = v[i];
+					v[i] = v[j];
+					v[j] = aux;
+				}
+			}
+		}
+		for (int i = 0; i < (int)v.size(); i++) {
+			cout << " " << i + 1 << ". " << v[i]->getNom() << ": " << v[i]->calcularPoder() << endl;
+		}
 	}
 
 	bool enviarGruoMissio(Grup& grup) {
