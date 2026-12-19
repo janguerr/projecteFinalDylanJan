@@ -727,7 +727,7 @@ public:
 	}
 
 	void mostrarEstat() {
-
+		cout << "Gremi: " << nom << " | Or: " << orGremi << " | Aventurers: " << aventurers.size() << " | Grups: " << grups.size() << " | Missions: " << missions.size() << endl;
 	}
 };
 
@@ -751,12 +751,43 @@ public:
 	}
 };
 
-class Joc {
+class Joc { 
 private:
 	Jugador jugador;
 	Gremi gremi;
 
 public:
+
+	string llegirText(string pregunta) {
+		string text;
+		cout << pregunta;
+		getLine(cin, text);
+		return text;
+	}
+
+	int llegirEnter(string pregunta, int minim, int maxim) {
+		while (true) {
+			string text = llegirText(pregunta);
+			bool esNumero = true;
+			int valor = 0;
+
+			if (text == "" || (int)text.size() > 6) {
+				esNumero = false;
+			}
+			for (int i = 0; i < (int)text.size(); i++) {
+				if (text[i] >= '0' && text[i] <= '9') {
+					valor = valor * 10 + (text[i] - '0');
+				}
+				else {
+					esNumero = false;
+				}
+			}
+			if (esNumero && valor >= minim && valor <= maxim) {
+				return valor;
+			}
+			cout << "Valor no valid. Ha de ser entre " << minim << " i " << maxim << "." << endl;
+		}
+	}
 	Joc() :
 		jugador("nomJugador"),
 		gremi(500, "nomGremi") {
