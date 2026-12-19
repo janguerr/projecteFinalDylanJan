@@ -788,6 +788,16 @@ public:
 			cout << "Valor no valid. Ha de ser entre " << minim << " i " << maxim << "." << endl;
 		}
 	}
+
+	bool confirmar(string pregunta) {
+		string resposta = llegirText(pregunta + " (s/n) ");
+		if (resposta == "s" || resposta "S") {
+			return true;
+		}
+		else {
+			return false;
+		}
+	}
 	Joc() :
 		jugador("nomJugador"),
 		gremi(500, "nomGremi") {
