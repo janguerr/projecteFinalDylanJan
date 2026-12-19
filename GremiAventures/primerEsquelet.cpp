@@ -490,7 +490,7 @@ public:
 };
 
 const int COST_RECLUTAR = 50;
-CONST INT DANY_MISSIO_FALLIDA = 20;
+const INT DANY_MISSIO_FALLIDA = 20;
 
 class Gremi {
 private:
@@ -620,8 +620,110 @@ public:
 		}
 	}
 
-	bool enviarGruoMissio(Grup& grup) {
+	bool crearGrup(string nomG) {
+		if (nomG == "" || buscarGrup(nomG) != nullptr){
+			return false;
+		}
+		grups.push_back(new Grup(nomG));
+		return true;
+	}
+
+	void llistarGrup() {
+		for (int i = 0; i < (int)grups.size(); i++) {
+			grups[i]->mostrar();
+		}
+	}
+
+	bool eliminarGrup(string nomG) {
+		for (int i = 0; i < (int)grups.size(); i++) {
+			if (grups[i]->getNom() == nomG && grups[i]->getMissio() == nullptr) {
+				grups[i]->buidar();
+				delete grups[i];
+				vector<Grup*> nou;
+				for (int j = 0; j < (int)grups.size(); j++) {
+					if (j != i) {
+						nou.push_back(grups[j]);
+					}
+				}
+				grups = nou;
+				return true;
+			}
+		}
 		return false;
+	}
+	
+	bool crearMissio(string nomM, int dificultat, int recompensaOr, float recompensaExp) {
+		if (nomM == "" || buscarMissio(nomM) != nullptr) {
+			return false;
+		}
+		missions.push_back(new Missio(nomM, dificultat, recompensaOr, recompensaExp));
+		return true;
+	}
+
+	void buscarMissionsPerEstat(string estat) {
+		for (int i = 0; i < (int)missions.size(); i++) {
+			if (missions[i]->getEstat() == estat) {
+				missions[i]->mostrar();
+			}
+		}
+	}
+
+	bool eliminarMissio(string nomM) {
+		for (int i = 0; i < (int)missions.size(); i++) {
+			if (missions[i]->getNom() == nomM && missions[i]->getEstat() != "Assignada") {
+				delete missions[i];
+				vector<Missio*> nou;
+				for (int j = 0; j < (int)missions.size(); j++) {
+					if (j != i) {
+						nou.push_back(missions[j]);
+					}
+				}
+				missions = nou;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	bool enviarGruopMissio(string nomG) {
+		Grup* g = buscarGrup(nomG);
+		if (g == nullptr || g->getMissio() == nullptr) {
+			cout << "ERROR: el grup no existeix o no te missio." << endl;
+			return false;
+		}
+		Missio* m = g->getMissio();
+		vector<Aventurer*>& membres = g->getMembres();
+		cout << g->getNom() << " parteixen cap a " << m->getNom() << " dificultat " << m->getDificultat() << endl;
+
+		for (int i = 0; i < (int)membres.size(); i++) {
+			Aventurer& a = *membres[i];
+			cout << a.getNom() << " (" << a.getTipus() << ") " << a.descripcioAtatc() << ": " << a.calcularPoder() << endl;
+		}
+		int poderTotal = g->calcularPoderTotal();
+		cout << " PODER TOTAL: " << poderTotal << endl;
+		if (poderTotal >= m->getDificultat()) {
+			orGremi += m->getRecompensaOr();
+			float exp = m->getRecompensaExp() / (int)membres.size();
+			cout << "MISSIO COMPLETADA! + " << m->getRecompensaOr() << " d'or, + " << exp << "EXP." << endl;
+			for (int i = 0; i < (int)membres.size(); i++) {
+				if (membres[i]->guanyarExperiencia(exp)) {
+					cout << membres[i]->getNom() << " puja de nivell " << membres[i]->getNivell() << "!" << endl;
+				}
+			}
+			m->completar(true);
+			g->alliberarMissio();
+			return true;
+		}
+		else {
+			cout << "MISSIO FALLIDA... Cada memebre perd " << DANY_MISSIO_FALLIDA << " de vida." << endl;
+			for (int i = 0; i < (int)membres.size(); i++) {
+				membres[i]->rebreDany(DANY_MISSIO_FALLIDA);
+			}
+			m->completar(false);
+			g->alliberarMissio();
+			return false;
+		}
+
 	}
 
 	void mostrarEstat() {
