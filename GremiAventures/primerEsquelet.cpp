@@ -522,6 +522,10 @@ public:
 		return nom;
 	}
 
+	void setNom(string nouNom) {
+		nom = nouNom;
+	}
+
 	int getOr() {
 		return orGremi;
 	}
@@ -998,20 +1002,136 @@ public:
 		}
 	}
 
+	void menuMissions() {
+		int opcio = -1;
+		while (opcio != 0) {
+			cout << endl << "Missions" << endl;
+			cout << "1. Crear missio" << endl;
+			cout << "2. Buscar missions" << endl;
+			cout << "3. Assignar missio a un grup" << endl;
+			cout << "4. Enviar grup a missio" << endl;
+			cout << "5. Eliminar missio" << endl;
+			cout << "0. Tornar" << endl;
+			opcio = llegirEnter("Opcio: ", 0, 5);
+			cout << endl;
+
+			if (opcio == 1) crearMissio();
+			else if (opcio == 2) buscarMissions();
+			else if (opcio == 3) {
+				string nomGrup = llegirParaula("Grup: ");
+				string nomMissio = llegirParaula("Missio: ");
+				if (gremi.assignarMissio(nomGrup, nomMissio)) {
+					cout << nomGrup << " han acceptat la missio '" << nomMissio << "'!" << endl;
+				}
+			}
+			else if(opcio == 4){
+				Grup* g = gremi.buscarGrup(llegirParaula("Grup que vols enviar: "));
+				if (g == 0) {
+					cout << "ERROR: no existeix el grup." << endl;
+				}
+				else {
+					gremi.enviarGruopMissio(*g);
+				}
+			}
+			else if(opcio == 5){
+				if (gremi.eliminarMissio(llegirParaula("Missio a eliminar: "))) {
+					cout << "Missio eliminada." << endl;
+				}
+			}
+		}
+	}
+
+	void crearMissio() {
+		string nom = llegirParaula("Nom de la missio (una paraula): ");
+		int dificultat = llegirEnter("Dificultat (1- 1000):", 1, 1000);
+		int recompensaOr = llegirEnter("Recompensa en or (1-1000):", 1, 1000);
+		int recompensaExp = llegirEnter("Recompensa en XP (1-500):" 1, 500);
+		if (gremi.crearMissio(nom, dificultat, recompensaOr, recompensaExp)) {
+			cout << "Missio" << nom << " creada." << endl;
+		}
+	}
+
+	void buscarMissio() {
+		int criteri = llegirEnter("Buscar per(1. Nom 2. Estat): " 1, 2);
+		if (criteri == 1) {
+			Missio* m = gremi.buscarMissio(llegirParaula("Nom de la missio: "));
+			if (m == 0) {
+				cout << "No hi ha cap missio amb aquest nom." << endl;
+			}else{
+				m->mostrar();
+				cout << " Estat: " << m->getEstat() << endl;
+			}
+		}
+		else {
+			int e = llegirEnter("Estat (1. Disponible 2. Assignada 3. Completada 4. Fallida):" 1, 4);
+			if (e == 1) {
+				gremi.buscarMissionsPerEstat("Disponible");
+			}
+			else if (e == 2) {
+				gremi.buscarMissionsPerEstat("Assignada");
+			}else if(e == 3){
+				gremi.buscarMissionsPerEstat("Completada");
+			}
+			else if (e == 4) {
+				gremi.buscarMissionsPerEstat("Fallida");
+			}
+		}
+
+	}
+
 	Joc() :
-		jugador("nomJugador"),
-		gremi(500, "nomGremi") {
+		jugador("Mestre"),
+		gremi(500, "") {
 	}
 
 	void executar() {
+		cout << "El Gremi d'Aventurers" << endl;
+		cout << "Benvingut, mestre del gremi!" << endl;
+		jugador.setNom(llegirParaula("Com et dius?"));
+		gremi.setNom(llegirParaula("Com es dira el teu gremi?"));
+		gremi.carregarMissions();
 
+		cout << "El gremi " << gremi.getNom() << " comenca amb " << gremi.getOr() << " d'or. Recluta els teus primers aventurers!" << endl;
+
+		int opcio = -1;
+		while (opcio != 0) {
+			mostrarMenu();
+			opcio = llegirOpcio();
+			cout << endl;
+
+			if (opcio == 1) menuAventurers();
+			else if (opcio == 2) menuObjectes();
+			else if (opcio == 3) menuGrups();
+			else if (opcio == 4) menuMissions();
+			else if (opcio == 5) gremi.mostrarEstat();
+			else if (opcio == 0) {
+				if (confirmar("Segur que vols sortir?")) {
+					cout << "Fins aviat, mestre " << jugador.getNom() << "! El gremi t'esperara." << endl;
+				}
+				else {
+					opcio = -1;   
+				}
+			}
+		}
 	}
 
 	void mostrarMenu() {
-
+		cout << endl << "Menu principal" << endl;
+		cout << "Gremi: " << gremi.getNom() << "|Or:" << gremi.getOr() << endl;
+		cout << "1.Aventurers" << endl;
+		cout << "2.Objectes" << endl;
+		cout << "3.Grups" << endl;
+		cout << "4.Missions" << endl;
+		cout << "5.Estat del gremi" << endl;
+		cout << "0.Sortir" << endl;
 	}
 
 	int llegirOpcio() {
-		return 0;
+		return llegirEnter("Opcio:", 0, 5);
 	}
 };
+
+int main() {
+	Joc joc;
+	joc.executar;
+}
