@@ -1,10 +1,9 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include <functional>
+
 using namespace std;
 
-enum class TipusObjecte{Arma, Armadura, Pocio};
 
 class Objecte {
 private:
@@ -30,26 +29,11 @@ public:
 		return tipus;
 	}
 
-	string getNomTipus() const {
-		if (tipus == TipusObjecte::Arma) {
-			return "arma";
-		}
-		if (tipus == TipusObjecte::Armadura) {
-			return "armadura";
-		}
-		if (tipus == TipusObjecte::Arma) {
-			return "arma";
-		}
-	}
-
 	void mostrar() {
-		cout << "Nom: " << nom << "(" << getNomTipus() << ", + " << bonusPoder << ")" << endl;
+		cout << nom << "(+" << bonusPoder << ")" << endl;
 	}
 };
 
-const int MAX_OBJECTES = 5;
-const int VIDA_MAX = 100;
-const float EXP_NIVELL = 100;
 
 class Aventurer {
 private:
@@ -58,26 +42,31 @@ private:
 	int vida;
 	float experiencia;
 	vector<Objecte> objectes;
+	bool enGrup;
 	string nomGrup;
 
 protected:
 	int bonusObjectes() {
 		int total = 0;
-		for (int i = 0; i < (int)objectes.size(); i++) {
-			if (objectes[i].getTipus() != "pocio") {
-				total += objectes[i].getBonusPoder();
+		for (Objectes& o : objectes) {
+			if (o.getTipus() != "pocio") {
+				total += o.getBonusPoder();
 			}
 		}
 		return total;
+	}
+	int atributSegonsNivell() {
+		return 50 + (nivell - 1) * 10;
 	}
 
 public:
 	Aventurer(string nom)
 		:nom(nom),
-		nivell(1),
+		nivell(nivell),
 		vida(100),
 		experiencia(0),
-		enGrup(false) {
+		enGrup(false),
+		nomGrup(""){
 	}
 	
 	virtual ~Aventurer() {
@@ -86,17 +75,35 @@ public:
 
 	virtual int calcularPoder() = 0;
 	virtual string getTipus() = 0;
-	virtual string descripcioAtac() = 0;
+	virtual string mostrarAtac() = 0;
 	
 	virtual void mostrarInfo() {
-		cout << " Vida: " << vida << "/" << VIDA_MAX << endl;
-		if (nomGrup == "") { cout << "Sense grup" << endl; }
-		else { cout << "Grup: " << nomGrup << endl; }
-
-		if ((int)objectes.size() > 0) {
-			for (int i = 0; i < (int)objectes.size(); i++) {
-				objectes[i].mostrar();
+		if (vida < 100) {
+			cout << ", vida " << vida << "/100";
+		}if (enGrup) {
+			cout << ", grup " << nomGrup << ".";
+		}
+		else {
+			cout << ", sense grup.";
+		}
+	
+		int numeroObjectes = 0;
+		for (Objectes & 0 : objectes) {
+			if (numeroObjectes == 0) {
+				cout << "Porta: ";
 			}
+			else {
+				cout << ",";
+				o.mostrar();
+				numeroObjectes++;
+				cout << endl;
+			}
+		}
+		
+	}
+	virtual void pujarNivell() {
+		if (nivell < 6) {
+			nivell++;
 		}
 	}
 	
@@ -116,20 +123,26 @@ public:
 		return experiencia;
 	}
 
+	bool estaEnGrup() const {
+		return enGrup;
+	}
+
 	string getNomGrup() const {
 		return nomGrup;
 	}
 
-	int getNumObjectes() const {
-		return (int)objectes.size();
+	int getNumObjectes(){
+		int numeroObjectes = 0;
+		for (Objecte & 0 : objectes) {
+			if (o.getNom() != "") {
+				numeroObjectes++;
+			}
+		}
+		return numeroObjectes;
 	}
 
-	bool estaEnGrup() {
-		return nomGrup != "";
-	}
-
-	bool estaViu()const {
-		return vida > 0;
+	void setNom(strin nouNom) {
+		nou = nouNom;
 	}
 
 	void entrarGrup(string nouGrup) {
@@ -143,57 +156,56 @@ public:
 	}
 
 	bool afegirObjecte(Objecte objecte) {
-		if ((int)objectes.size() >= MAX_OBJECTES) {
-			return false;	
+		if (getNumObjectes() >= 5) {
+			retrun false;
 		}
 		objectes.push_back(objecte);
-		numObjectes++;
 		return true;
 	}
 
-	bool eliminarObjecte() {
-		for (int i = 0; i < (int)objectes.size(); i++) {
-			if (objectes[i].getNom() == nomObjecte) {
-				vector<Objecte> nous;
-				for (int j = 0; j < (int)objectes.size(); j++) {
-					if (j != i) {
-						nous.push_back(objectes[j]);
-					}
-				}
-				objectes = nous;
-				return true;
+	bool eliminarObjecte(strin nomObjecte) {
+		vector<Objecte> queden;
+		bool trobat = false;
+		for (Objecte& o : objectes) {
+			if (!trobat && o.getNom() == nomObjecte) {
+				trobat = true;
+			}
+			else {
+				queden.push_back(o);
 			}
 		}
-		return false;
+		objectes = queden;
+		return trobat;
 	}
 
 	void utilitzarPocio() {
-		for (int i = 0; i < (int)objectes.size(); i++) {
-			if (objectes[i].getTipus() == "pocio") {
+		vector<Objecte> queden;
+		int recuperada = 0;
+		bool gastada = false;
+		for (Objecte& o : objectes) {
+			if (!gastada && o.getTipus() == "pocio") {
 				int vidaAbans = vida;
-				vida += objectes[i].getBonusPoder();
-				if (vida > VIDA_MAXIMA) {
-					vida = VIDA_MAX;
-					vector <Objecte> nous;
-					for (int j = 0; j < (int)objectes.size(); j++) {
-						if (j != i) {
-							nous.push_back(objectes[j]);
-						}
-					}
-					objectes = nous;
-					return vida - vidaAbans;
+				vida += o.getBonusPoder();
+				if (vida > 100) {
+					vida = 100;
 				}
+				recuperada = vida - vidaAbans;
+				gastada = true;
+			}
+			else {
+				queden.push_back(o);
 			}
 		}
-		return 0;
+		objectes = queden;
+		return recuperada;
 	}
 
 	void guanyarExperiencia(float exp) {
 		experiencia += exp;
 		bool haPujat = false;
-		while (experiencia >= EXP_NIVELL) {
-			experiencia -= EXP_NIVELL;
-			nivell++;
+		while (nivell < 6 && experiencia >= nivell *30) {
+			experiencia -= nivell *30;
+			pujarNivell();
 			haPujat = true;
 		}
 		return haPujat;
@@ -212,26 +224,31 @@ private:
 	int forca;
 
 public:
-	Guerrer(string nom, int forca, int nivell = 1)
+	Guerrer(string nom, int nivell = 1)
 		: Aventurer(nom, nivell),
-		forca(forca) {
+		forca(atributSegonsNivell()) {
 	}
 
 	int calcularPoder() override {
-		return forca*2 + getNivell() * 5 + bonusObjectes();
+		return forca*2  + bonusObjectes();
 	}
 
 	string getTipus() override {
 		return "Guerrer";
 	}
 
-	string descripcioAtac() override {
-		return "Ataca amb la seva forca";
+	string mostrarAtac() override {
+		cout<< "Ataca amb la seva forca " << calcularPoder();
 	}
 
 	void mostrarInfo() override {
 		cout << "Guerrer " << getNom() << "| Nivell: " << getNivell() << " | Forca: " << forca << " | Poder: " << calcularPoder() << endl;
 		Aventurer::mostrarInfo();
+	}
+
+	void pujarNivell() override{
+		Aventurer::pujarNivell();
+		forca = atributSegonsNivell(),
 	}
 };
 
@@ -240,13 +257,13 @@ private:
 	int mana;
 
 public:
-	Mag(string nom, int mana, int nivell)
+	Mag(string nom, int nivell = 1)
 		: Aventurer(nom, nivell),
-		mana(mana) {
+		mana(atributSegonsNivell()) {
 	}
 
 	int calcularPoder() override {
-		return mana * 3 / 2 * getNivell() * 8 + bonusObjectes();
+		return mana * 2 + bonusObjectes()*2;
 	}
 
 	string getTipus() override {
@@ -254,12 +271,17 @@ public:
 	}
 
 	string descripcioAtac() override {
-		return "Llanca un encanteri";
+		cout << "Llanca un encanteri " << calcularPoder() << endl;
 	}
 
 	void mostrarInfo() override {
 		cout << "Mag " << getNom() << "| Nivell: " << getNivell() << " | Mana: " << forca << " | Poder: " << calcularPoder() << endl;
 		Aventurer::mostrarInfo();
+	}
+
+	void pujarNivell() override {
+		Aventurer::pujarNivell();
+		mana = atributSegonsNivell(),
 	}
 };
 
@@ -268,13 +290,13 @@ private:
 	int precisio;
 
 public:
-	Arquer(string nom, int precisio, int nivell)
+	Arquer(string nom, int nivell = 1)
 		: Aventurer(nom, nivell),
-		precisio(precisio) {
+		precisio(atributSegonsNivell()) {
 	}
 
 	int calcularPoder() override {
-		return precisio * 2 + getNivell() * 4 + bonusObjectes();
+		return precisio * 2 + getNivell() * 5 + bonusObjectes();
 	}
 
 	string getTipus() override {
@@ -282,13 +304,18 @@ public:
 	}
 
 	string descripcioAtac() override {
-		return "Dispara amb precisio";
+		cout << "Dispara amb precisio " << calcularPoder() << endl;
 	}
 
 	void mostrarInfo() override {
 		cout << "Arquer " << getNom() << "| Nivell: " << getNivell() << " | Precisio: " << forca << " | Poder: " << calcularPoder() << endl;
 		Aventurer::mostrarInfo();
 	}
+	void pujarNivell() override {
+		Aventurer::pujarNivell();
+		precisio = atributSegonsNivell(),
+	}
+
 };
 
 void mostrarFitxa(Aventurer& aventurer) {
@@ -336,17 +363,17 @@ public:
 		estat = nouEstat;
 	}
 
-	void completar(bool exit) {
-		if (exit) {
-			estat = "Completada";
-		}
-		else {
-			estat = "Fallida";
-		}
+	void completar() {
+		estat = "Completada";
+		return true;
 	}
 
 	bool estaDisponible() {
 		return estat == "Disponible";
+	}
+
+	void fallar() {
+		estat = "Fallida";
 	}
 
 	void mostrar() {
@@ -354,7 +381,6 @@ public:
 	}
 };
 
-const int MAX_MEMBRES = 4;
 
 class Grup {
 private:
