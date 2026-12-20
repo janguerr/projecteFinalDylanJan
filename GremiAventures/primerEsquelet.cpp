@@ -391,7 +391,7 @@ private:
 public:
 	Grup(string nom)
 		: nom(nom),
-		missio(nullptr) {
+		missio(0) {
 	}
 
 	string getNom() {
@@ -403,60 +403,58 @@ public:
 	}
 
 	int getNumMembres() {
-		return (int)membres.size();
-	}
-
-	vector<Aventurer*>& getMembres() {
-		return membres;
+		int numMembres = 0;
+		for (Aventurer* a : membres) {
+			if (a != 0) {
+				numMembres++;
+			}
+		}
+		return numMembres;
 	}
 
 	bool afegirMembre(Aventurer& aventurer) {
-		if ((int)membres.size() >= MAX_MEMBRES) {
-			cout << "ERROR: el grup ja te " << MAX_MEMBRES << " membres (maxim)." << endl;
+		if (getNumMembres() >= 4) {
+			cout << "ERROR: el grup ja te 4 membres (maxim)." << endl;
 			return false;
 		}
 		if (aventurer.estaEnGrup()) {
-			cout << "ERROR: " << aventurer.getNom() << " ja pertany al grup " << aventurer.getNomGrup() << "." << endl;
+			cout << "ERROR: " << aventurer.getNom() << " ja pertany al grup '"
+				<< aventurer.getNomGrup() << "'." << endl;
 			return false;
 		}
-		if (missio != nullptr) {
-			cout << "ERROR: no es poden canviar memebres d'un grup amb missio." << endl;
-			return false;
-		}
-		if (aventurer.getVida() == 0) {
-			cout << "ERROR: " << aventurer.getNom() << " no te vida i no pot unir-se al grup." << endl;
+		if (missio != 0) {
+			cout << "ERROR: no es poden canviar els membres d'un grup amb una missio." << endl;
 			return false;
 		}
 		membres.push_back(&aventurer);
-		aventurer.setNomGrup(nom);
+		aventurer.entrarGrup(nom);
 		return true;
 	}
 
 	bool eleminarMembre(string nomAventurer) {
-		if (missio != nullptr) {
-			cout << "ERROR: no es poden canviar memebres d'un grup amb missio." << endl;
+		if (missio != 0) {
+			cout << "ERROR: no es poden canviar els membres d'un grup amb una missio." << endl;
 			return false;
 		}
-		for (int i = 0; i < (int)membres.size(); i++) {
-			if (membres[i]->getNom() == nomAventurer) {
-				membres[i]->getNomGrup("");
-				vector <Aventurer*> nous;
-				for (int j = 0; j < (int)membres.size(); j++) {
-					if (j != i) {
-						nous.push_back(membres[j]);
-					}
-				}
-				membres = nous;
-				return true;
+		vector<Aventurer*> queden;
+		bool trobat = false;
+		for (Aventurer* a : membres) {
+			if (a->getNom() == nomAventurer) {
+				a->sortirGrup();
+				trobat = true;
+			}
+			else {
+				queden.push_back(a);
 			}
 		}
-		cout << "ERROR: " << nomAventurer << " no es d'aquest grup." << endl;
-		return false;
+		membres = queden;
+		if (!trobat) cout << "ERROR: " << nomAventurer << " no es d'aquest grup." << endl;
+		return trobat;
 	}
 
 	void buidar() {
-		for (int i = 0; i < (int)membres.size(); i++) {
-			membres[i]->getNomGrup("");
+		for (Aventurer* a: membres) {
+			a->sortirGrup();
 		}
 		vector<Aventurer*> buit;
 		membres = buit;
@@ -464,59 +462,87 @@ public:
 
 	int calcularPoderTotal() {
 		int poderTotal = 0;
-		for (int i = 0; i < membres.size(); i++) {
-			Aventurer* a = *membres[i];
-			poderTotal += a->calcularPoder();
+		int poderTotal = 0;
+		for (Aventurer* p : membres) {
+			Aventurer& a = *p;               
+			poderTotal += a.calcularPoder(); 
 		}
 		return poderTotal;
 	}
 
+	void mostrarAtacs() {
+		for (Aventurer* p : membres) {
+			Aventurer& a = *p;
+			a.mostrarAtac();
+		}
+	}
+
 	bool assignarMissio(Missio& novaMissio) {
-		if ((int)membres.size() == 0) {
+		if (getNumMembres() == 0) {
+			cout << "ERROR: el grup no te membres." << endl;
+			return false;
+		}
+		if (missio != 0) {
 			cout << "ERROR: el grup ja te una missio assignada." << endl;
 			return false;
 		}
-		if (missio != nullptr) {
-			cout << "ERROR: el grup ja te una missio assignada." << endl;
-			return false;
-		}
-		if (novaMissio.estaDisponible() == false) {
-			cout << "ERROR: la missio no esta disponible." < endl;
+		if (!novaMissio.estaDisponible()) {
+			cout << "ERROR: la missio no esta disponible." << endl;
 			return false;
 		}
 		missio = &novaMissio;
-		novaMissio.getEstat("Assignada");
+		novaMissio.setEstat("Assignada");
 		return true;
 	}
 
 	void alliberarMissio() {
-		missio = nullptr;
+		missio = 0;
 	}
 
-	void mostrar() {
-		cout << "Nom: " << nom << " (" << (int)membre.size() << "/ " << MAX_MEMBRES << ")";
-		if (missio == nulptr) {
-			cout << "Sense missio";
-		}
-		else {
-			cout << "missio " << missio->getNom();
-		}
-		if ((int)membres.size() == 0) {
-			cout << ": sense memebres." << endl;
-		}
-		for (int i = 0; i < (int)membres.size(); i++) {
-			cout << memebres[i]->getNom();
-			if (i < (int)membres.size() - 2) {
-				cout << ", ":
-			}
-			else if (i == (int)memebres.size() - 2) cout << " i ";
-		}
-		cout << "." << endl;
+	void repartirExperiencia(float exp) {
+for (Aventurer* a : membres) {
+if (a->guanyarExperiencia(exp)) {
+cout << "  " << a->getNom() << " puja a nivell " << a->getNivell() << "!" << endl;
+}
+}
+}
+
+void rebreDany(int dany) {
+for (Aventurer* a : membres) {
+a->rebreDany(dany);
+cout << "  " << a->getNom() << ": " << a->getVida() << "/100" << endl;
+}
+}
+
+void mostrar() {
+	int numMembres = getNumMembres();
+	cout << "  " << nom << " (" << numMembres << "/4), ";
+	if (missio == 0) {
+		cout << "sense missio";
 	}
+	else {
+		cout << "missio " << missio->getNom();
+	}
+
+	if (numMembres == 0) {
+		cout << ": sense membres." << endl;
+		return;
+	}
+	cout << ": ";
+	int i = 0;
+	for (Aventurer* a : membres) {
+		cout << a->getNom();
+		if (i < numMembres - 2) {
+			cout << ", ";
+		}
+		else if (i == numMembres - 2) {
+			cout << " i ";
+		}
+		i++;
+	}
+	cout << "." << endl;
+}
 };
-
-const int COST_RECLUTAR = 50;
-const INT DANY_MISSIO_FALLIDA = 20;
 
 class Gremi {
 private:
@@ -526,6 +552,24 @@ private:
 	vector<Grup> grups;
 	vector<Missio> missions;
 
+	void eliminarMorts() {
+		vector<Aventurer*> vius;
+		for (Aventurer* a : aventurers) {
+			if (a->getVida() == 0) {
+				if (a->estaEnGrup()) {
+					Grup* g = buscarGrup(a->getNomGrup());
+					if (g != 0) g->eleminarMembre(a->getNom());
+				}
+				cout << "  " << a->getNom() << " ha mort i deixa el gremi." << endl;
+				delete a;
+			}
+			else {
+				vius.push_back(a);
+			}
+		}
+		aventurers = vius;
+	}
+
 public:
 	Gremi(int orGremi, string nom)
 		: nom(nom),
@@ -533,14 +577,14 @@ public:
 	}
 
 	~Gremi() {
-		for (int i = 0; i < (int)aventurers.size(); i++) {
-			delete aventurers[i];
+		for (Aventurer* a : aventurers) {
+			delete a;
 		}
-		for (int i = 0; i < (int)grups.size(); i++) {
-			delete grups[i];
+		for (Grup* g : grups) {
+			delete g;
 		}
-		for (int i = 0; i < (int)missions.size(); i++) {
-			delete missions[i];
+		for (Missio* m : missions) {
+			delete m;
 		}
 	}
 
@@ -556,35 +600,79 @@ public:
 		return orGremi;
 	}
 
+	int getNumAventurers() {
+		int n = 0;
+		for (Aventurer* a : aventurers) {
+			if (a != 0) n++;
+		}
+		return n;
+	}
+
+	int getNumGrups() {
+		int n = 0;
+		for (Grup* g : grups) {
+			if (g != 0) n++;
+		}
+		return n;
+	}
+
+	int getNumMissions() {
+		int n = 0;
+		for (Missio* m : missions) {
+			if (m != 0) n++;
+		}
+		return n;
+	}
+
 	bool reclutarAventurer(Aventurer* nou, bool pagar = true) {
-		if (buscarAventurer(nou->getNom()) != nullptr || (pagar && orGremi < COST_RECLUTAR)) {
-			COUT << "ERROR: nom repetit o no hi ha prou or." << endl;
+		if (buscarAventurer(nou->getNom()) != 0) {
+			cout << "ERROR: ja hi ha un aventurer amb aquest nom." << endl;
 			delete nou;
 			return false;
 		}
-		if (pagar) {
-			orGremi -= COST_RECLUTAR;
-			aventurers.push_back(nou);
-			return true;
+		if (pagar && orGremi < 50) {
+			cout << "ERROR: el gremi no te prou or (calen 50)." << endl;
+			delete nou;
+			return false;
 		}
+		if (pagar) orGremi -= 50;
+		aventurers.push_back(nou);
+		return true;
 	}
 
 	void llistarAventurers() {
-		for (int i = 0; i < (int)aventurers.size(); i++) {
-			mostrarFitxa(*aventurers[i]);
+		if (getNumAventurers() == 0) {
+			cout << "El gremi no te aventurers." << endl;
+			return;
+		}
+		for (Aventurer* a : aventurers) {
+			mostrarFitxa(*a);
 		}
 	}
 
-	Aventurer* buscarAventurer(string nomA) {
-		for (int i = 0; i < (int)aventurers.size(); i++) {
-			if (aventurers[i]->getNom() == nomA) {
-				return aventurers[i];
-			}
+	bool modificarNomAventurer(string nomActual, string nouNom) {
+		Aventurer* a = buscarAventurer(nomActual);
+		if (a == 0) {
+			cout << "No hi ha cap aventurer amb aquest nom." << endl;
+			return false;
 		}
-		return nullptr;
+		if (buscarAventurer(nouNom) != 0) {
+			cout << "ERROR: ja hi ha un aventurer amb aquest nom." << endl;
+			return false;
+		}
+		a->setNom(nouNom);
+		return true;
 	}
 
-	Grup* buscarGrup(string nomG) {
+
+	Aventurer* buscarAventurer(string nomAventurer) {
+		for (Aventurer* a : aventurers) {
+			if (a->getNom() == nomAventurer) return a;
+		}
+		return 0;
+	}
+
+	Grup* buscarGrup(string nomGrup) {
 		for (int i = 0; i < (int)grups.size(); i++) {
 			if (grups[i]->getNom() == nomG) {
 				return grups[i];
@@ -593,171 +681,280 @@ public:
 		return nullptr;
 	}
 
-	Missio* buscarMissio(string nomM) {
-		for (int i = 0; i < (int)missions.size(); i++) {
-			if (missions[i]->getNom() == nomM) {
-				return missions[i];
-			}
-		}
-		return nullptr;
-	}
-
-	bool eliminarAventurer(string nomA) {
-		for (int i = 0; i < (int)aventurers.size(); i++) {
-			if (aventurers[i]->getNom() != nomA) {
-				continue;
-			}
-			Grup* g = buscarGrup(aventurers[i]->getNomGrup()) {
-				if (g != nullptr && g->getMissio() != nullptr) {
-					cout << "ERROR:" << nomA << "esta en un grup que fa una missio." << endl;
-					return false;
-				}
-			}
-			if (g != null) {
-				g->eliminaMembre(nomA);
-			}
-			delete aventurers[i];
-
-			vector<Aventurer*>nou;
-			for (int j = 0; j < (int)aventurer.size(); j++) {
-				if (j != i) {
-					nou.push_back(aventurers[j]);
-				}
-			}
-			aventurers = nou;
-
-			orGremi += COST_RECLUTAR / 2;
-			cout << nomA << " ha deixat el gremi.";
-			return true;
-		}
-		cout << "No hi ha cap aventurer amb aquest nom." << endl;
-		return false;
-	}
-
-	void mostrarRanquing() {
-		vector<Aventurer*>v = aventurers;
-		for (int i = 0; i < v.size(); i++) {
-			for (int j = 0; j < (int)v.size(); j++) {
-				if (v[j]->calcularPoder() > v[i]->calcularPoder()) {
-					Aventurer* aux = v[i];
-					v[i] = v[j];
-					v[j] = aux;
-				}
-			}
-		}
-		for (int i = 0; i < (int)v.size(); i++) {
-			cout << " " << i + 1 << ". " << v[i]->getNom() << ": " << v[i]->calcularPoder() << endl;
-		}
-	}
-
-	bool crearGrup(string nomG) {
-		if (nomG == "" || buscarGrup(nomG) != nullptr){
+	bool afegirMembre(string nomGrup, string nomAventurer) {
+		Grup* g = buscarGrup(nomGrup);
+		Aventurer* a = buscarAventurer(nomAventurer);
+		if (g == 0) {
+			cout << "ERROR: no existeix el grup." << endl;
 			return false;
 		}
-		grups.push_back(new Grup(nomG));
+		if (a == 0) {
+			cout << "ERROR: no existeix l'aventurer." << endl;
+			return false;
+		}
+		return g->afegirMembre(*a);
+	}
+
+	bool treureMembre(string nomGrup, string nomAventurer) {
+		Grup* g = buscarGrup(nomGrup);
+		if (g == 0) {
+			cout << "ERROR: no existeix el grup." << endl;
+			return false;
+		}
+		return g->eleminarMembre(nomAventurer);
+	}
+
+	Missio* buscarMissio(string nomMissio) {
+		for (Missio* m : missions) {
+			if (m->getNom() == nomMissio) return m;
+		}
+		return 0;
+	}
+
+	bool eliminarAventurer(string nomAventurer) {
+		Aventurer* a = buscarAventurer(nomAventurer);
+		if (a == 0) {
+			cout << "No hi ha cap aventurer amb aquest nom." << endl;
+			return false;
+		}
+		if (a->estaEnGrup()) {
+			Grup* g = buscarGrup(a->getNomGrup());
+			if (g != 0 && g->getMissio() != 0) {
+				cout << nomAventurer << " esta en un grup que fa una missio. No es pot eliminar." << endl;
+				return false;
+			}
+			if (g != 0) g->eleminarMembre(nomAventurer);
+		}
+
+		vector<Aventurer*> queden;
+		for (Aventurer* x : aventurers) {
+			if (x != a) queden.push_back(x);
+		}
+		aventurers = queden;
+		delete a;
+
+		orGremi += 25;
+		cout << nomAventurer << " ha deixat el gremi. Es recuperen 25 d'or." << endl;
+		return true;
+	}
+}
+
+	void mostrarRanquing() {
+		if (getNumAventurers() == 0) {
+			cout << "El gremi no te aventurers." << endl;
+			return;
+		}
+		vector<Aventurer*> pendents = aventurers;
+		int posicio = 1;
+		while (posicio <= getNumAventurers()) {
+			Aventurer* millor = 0;
+			for (Aventurer* a : pendents) {
+				if (millor == 0 || a->calcularPoder() > millor->calcularPoder()) millor = a;
+			}
+			cout << "  " << posicio << ". " << millor->getNom() << " (" << millor->getTipus()
+				<< "): " << millor->calcularPoder() << endl;
+
+			vector<Aventurer*> queden;
+			for (Aventurer* a : pendents) {
+				if (a != millor) queden.push_back(a);
+			}
+			pendents = queden;
+			posicio++;
+		}
+	}
+
+	bool crearGrup(string nomGrup) {
+		if (buscarGrup(nomGrup) != 0) {
+			cout << "ERROR: ja hi ha un grup amb aquest nom." << endl;
+			return false;
+		}
+		grups.push_back(new Grup(nomGrup));
 		return true;
 	}
 
+	Grup* buscarGrup(string nomGrup) {
+		for (Grup* g : grups) {
+			if (g->getNom() == nomGrup) return g;
+		}
+		return 0;
+	}
+
 	void llistarGrup() {
-		for (int i = 0; i < (int)grups.size(); i++) {
-			grups[i]->mostrar();
+		if (getNumGrups() == 0) {
+			cout << "El gremi no te grups." << endl;
+			return;
+		}
+		for (Grup* g : grups) {
+			g->mostrar();
 		}
 	}
 
-	bool eliminarGrup(string nomG) {
-		for (int i = 0; i < (int)grups.size(); i++) {
-			if (grups[i]->getNom() == nomG && grups[i]->getMissio() == nullptr) {
-				grups[i]->buidar();
-				delete grups[i];
-				vector<Grup*> nou;
-				for (int j = 0; j < (int)grups.size(); j++) {
-					if (j != i) {
-						nou.push_back(grups[j]);
-					}
-				}
-				grups = nou;
-				return true;
-			}
-		}
-		return false;
-	}
-	
-	bool crearMissio(string nomM, int dificultat, int recompensaOr, float recompensaExp) {
-		if (nomM == "" || buscarMissio(nomM) != nullptr) {
+	bool eliminarGrup(string nomGrup) {
+		Grup* g = buscarGrup(nomGrup);
+		if (g == 0) {
+			cout << "ERROR: no existeix el grup." << endl;
 			return false;
 		}
-		missions.push_back(new Missio(nomM, dificultat, recompensaOr, recompensaExp));
+		if (g->getMissio() != 0) {
+			cout << "ERROR: no es pot eliminar un grup amb una missio assignada." << endl;
+			return false;
+		}
+		g->buidar();   
+
+		vector<Grup*> queden;
+		for (Grup* x : grups) {
+			if (x != g) queden.push_back(x);
+		}
+		grups = queden;
+		delete g;
+		return true;
+	}
+	
+	bool crearMissio(string nomMissio, int dificultat, int recompensaOr, float recompensaExp) {
+		if (buscarMissio(nomMissio) != 0) {
+			cout << "ERROR: ja hi ha una missio amb aquest nom." << endl;
+			return false;
+		}
+		missions.push_back(new Missio(nomMissio, dificultat, recompensaOr, recompensaExp));
 		return true;
 	}
 
 	void buscarMissionsPerEstat(string estat) {
-		for (int i = 0; i < (int)missions.size(); i++) {
-			if (missions[i]->getEstat() == estat) {
-				missions[i]->mostrar();
+		bool trobada = false;
+		for (Missio* m : missions) {
+			if (m->getEstat() == estat) {
+				m->mostrar();
+				trobada = true;
 			}
+		}
+		if (!trobada) {
+			cout << "  Cap missio amb aquest estat." << endl;
 		}
 	}
 
-	bool eliminarMissio(string nomM) {
-		for (int i = 0; i < (int)missions.size(); i++) {
-			if (missions[i]->getNom() == nomM && missions[i]->getEstat() != "Assignada") {
-				delete missions[i];
-				vector<Missio*> nou;
-				for (int j = 0; j < (int)missions.size(); j++) {
-					if (j != i) {
-						nou.push_back(missions[j]);
-					}
-				}
-				missions = nou;
-				return true;
-			}
-		}
-		return false;
-	}
-
-	bool enviarGruopMissio(string nomG) {
-		Grup* g = buscarGrup(nomG);
-		if (g == nullptr || g->getMissio() == nullptr) {
-			cout << "ERROR: el grup no existeix o no te missio." << endl;
+	bool assignarMissio(string nomGrup, string nomMissio) {
+		Grup* g = buscarGrup(nomGrup);
+		Missio* m = buscarMissio(nomMissio);
+		if (g == 0) {
+			cout << "ERROR: no existeix el grup." << endl;
 			return false;
 		}
-		Missio* m = g->getMissio();
-		vector<Aventurer*>& membres = g->getMembres();
-		cout << g->getNom() << " parteixen cap a " << m->getNom() << " dificultat " << m->getDificultat() << endl;
-
-		for (int i = 0; i < (int)membres.size(); i++) {
-			Aventurer& a = *membres[i];
-			cout << a.getNom() << " (" << a.getTipus() << ") " << a.descripcioAtatc() << ": " << a.calcularPoder() << endl;
+		if (m == 0) {
+			cout << "ERROR: no existeix la missio." << endl;
+			return false;
 		}
-		int poderTotal = g->calcularPoderTotal();
-		cout << " PODER TOTAL: " << poderTotal << endl;
-		if (poderTotal >= m->getDificultat()) {
+		return g->assignarMissio(*m);
+	}
+
+	bool eliminarMissio(string nomMissio) {
+		Missio* m = buscarMissio(nomMissio);
+		if (m == 0) {
+			cout << "ERROR: no existeix la missio." << endl;
+			return false;
+		}
+		if (m->getEstat() == "Assignada") {
+			cout << "ERROR: la missio s'esta fent i no es pot eliminar." << endl;
+			return false;
+		}
+		vector<Missio*> queden;
+		for (Missio* x : missions) {
+			if (x != m) queden.push_back(x);
+		}
+		missions = queden;
+		delete m;
+		return true;
+	}
+
+	bool enviarGruopMissio(Grup& grup) {
+		Missio* m = grup.getMissio();
+		if (m == 0) {
+			cout << "ERROR: el grup no te cap missio assignada." << endl;
+			return false;
+		}
+
+		cout << endl << grup.getNom() << " parteixen cap a " << m->getNom() << endl;
+		cout << "Dificultat de la missio: " << m->getDificultat() << endl << endl;
+
+		grup.mostrarAtacs();
+		int poderTotal = grup.calcularPoderTotal();
+		cout << "Poder total del grup: " << poderTotal << endl << endl;
+
+		bool exit = poderTotal >= m->getDificultat();
+		if (exit) {
+			cout << "Missio completada!" << endl;
+			m->completar();
 			orGremi += m->getRecompensaOr();
-			float exp = m->getRecompensaExp() / (int)membres.size();
-			cout << "MISSIO COMPLETADA! + " << m->getRecompensaOr() << " d'or, + " << exp << "EXP." << endl;
-			for (int i = 0; i < (int)membres.size(); i++) {
-				if (membres[i]->guanyarExperiencia(exp)) {
-					cout << membres[i]->getNom() << " puja de nivell " << membres[i]->getNivell() << "!" << endl;
-				}
-			}
-			m->completar(true);
-			g->alliberarMissio();
-			return true;
+			cout << "El gremi guanya " << m->getRecompensaOr()
+				<< " d'or (en total en te " << orGremi << ")." << endl;
+
+			float expPerMembre = m->getRecompensaExp() / grup.getNumMembres();
+			cout << "Cada membre guanya " << expPerMembre << " XP." << endl;
+			grup.repartirExperiencia(expPerMembre);
 		}
 		else {
-			cout << "MISSIO FALLIDA... Cada memebre perd " << DANY_MISSIO_FALLIDA << " de vida." << endl;
-			for (int i = 0; i < (int)membres.size(); i++) {
-				membres[i]->rebreDany(DANY_MISSIO_FALLIDA);
-			}
-			m->completar(false);
-			g->alliberarMissio();
-			return false;
+			cout << "Missio fallida..." << endl;
+			m->fallar();
+			cout << "Cada membre perd 20 de vida:" << endl;
+			grup.rebreDany(20);
 		}
 
+		grup.alliberarMissio();
+		eliminarMorts();
+		return exit;
 	}
 
 	void mostrarEstat() {
-		cout << "Gremi: " << nom << " | Or: " << orGremi << " | Aventurers: " << aventurers.size() << " | Grups: " << grups.size() << " | Missions: " << missions.size() << endl;
+		int guerrers = 0, mags = 0, arquers = 0;
+		Aventurer* mesPoderos = 0;
+		for (Aventurer* a : aventurers) {
+			if (a->getTipus() == "Guerrer") guerrers++;
+			else if (a->getTipus() == "Mag") mags++;
+			else arquers++;
+
+			if (mesPoderos == 0 || a->calcularPoder() > mesPoderos->calcularPoder()) {
+				mesPoderos = a;
+			}
+		}
+
+		int completades = 0, fallides = 0, disponibles = 0, assignades = 0;
+		for (Missio* m : missions) {
+			if (m->getEstat() == "Completada") completades++;
+			else if (m->getEstat() == "Fallida") fallides++;
+			else if (m->getEstat() == "Disponible") disponibles++;
+			else assignades++;
+		}
+
+		cout << "Estat del gremi" << endl;
+		cout << "Nom: " << nom << endl;
+		cout << "Or: " << orGremi << endl;
+		cout << "Aventurers: " << getNumAventurers() << " (" << guerrers << " guerrers, "
+			<< mags << " mags i " << arquers << " arquers)" << endl;
+		cout << "Grups: " << getNumGrups() << endl;
+		cout << "Missions: " << completades << " completades, " << fallides << " fallides, "
+			<< assignades << " assignades i " << disponibles << " disponibles" << endl;
+		if (mesPoderos != 0) {
+			cout << "Aventurer mes poderos: " << mesPoderos->getNom()
+				<< " (" << mesPoderos->calcularPoder() << ")" << endl;
+		}
+	}
+
+	void carregarMissions() {
+		crearMissio("CovaDelDrac", 300, 150, 90);
+		crearMissio("CastellMaleit", 500, 300, 150);
+		crearMissio("BoscFosc", 150, 60, 30);
+	}
+
+	void carregarDadesProva() {
+		Guerrer* susan = new Guerrer("Susan", 1);
+		susan->afegirObjecte(Objecte("Espasa", "arma", 15));
+		reclutarAventurer(susan, false);
+		reclutarAventurer(new Mag("Jan", 2), false);
+		reclutarAventurer(new Arquer("Eric", 1), false);
+
+		crearGrup("prova");
+		afegirMembre("prova", "Susan");
+		afegirMembre("prova", "Jan");
+		afegirMembre("prova", "Eric");
 	}
 };
 
@@ -775,9 +972,7 @@ public:
 	}
 
 	void setNom(string nouNom) {
-		if (nouNom != "") {
 			nom = nouNom;
-		}
 	}
 };
 
