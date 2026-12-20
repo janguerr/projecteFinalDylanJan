@@ -798,6 +798,206 @@ public:
 			return false;
 		}
 	}
+
+	void menuAventurers() {
+		int opcio = -1;
+		while (opcio != 0) {
+			cout << endl << "Aventurers" << endl;
+			cout << "1. Reclutar aventurer" << endl;
+			cout << "2. Llistar aventurers " << endl;
+			cout << "3. Buscar aventurer " << endl;
+			cout << "4. Modificar aventurer " << endl;
+			cout << "5. Eliminar aventurer " << endl;
+			cout << "6. Ranquing per poder " << endl;
+			cout << "0. Tornar " << endl;
+			opcio = llegirEnter("Opcio:", 0, 6);
+			cout << endl;
+
+			if (opcio == 1) {
+				reclutar();
+			}
+			else if (opcio == 2) {
+				gremi.llistarAventurers();
+			}
+			else if (opcio == 3) {
+				gremi.buscarAventurer();
+			}
+			else if (opcio == 4) {
+				gremi.modificarAventurer();
+			}
+			else if (opcio == 5) {
+				gremi.eliminarAventurer(llegirParaula("Nom de l'aventuirer: ");
+			}
+			else if (opcio == 6) {
+				gremi.mostrarRanquing();
+			}
+			
+		}
+	}
+
+	void reclutar() {
+		cout << "Reclutar aventurer (cost: 50 d'or)" << endl;
+		int tipus = llegirEnter("Tipus(1. Guerrer 2. Mag 3. Arquer):"1, 3);
+		string nom = llegirParaula("Nom(una paraula)");
+
+		Aventurer* nou = 0;
+		if (tipus == 1) { 
+			nou = new Guerrer(nom);
+		}
+		else if (tipus == 2) {
+			nou = new Mag(nom);
+		}
+		string tipusText = nou->getTipus();
+		int poder = nou->calcularPoder();
+		if (gremi.reclutarAventurer(nou)) {
+			cout << nom << " s'ha unit al gremi com a " << tipusText << "! Poder inicial: " << poder << ". Or restant: " << gremi.getOr() << "." << endl;
+		}
+	}
+
+	void buscarAventurer() {
+		string nom = llegirParaula("Nom de l'aventurer: ");
+		Aventurer* a = gremi.buscarAventurer(nom);
+		if (a == 0) {
+			cout << "No hi ha cap aventurer amb aquest nom. " << endl;
+		}
+		else {
+			mostrarFitxa(*a);
+		}
+	}
+
+	void buscarAventurer() {
+		string nom = llegirParaula("Nom de l'aventurer: ");
+		Aventurer* a = gremi.busacarAventurer(nom);
+		if (a == 0) {
+			cout << "No hi ha cap aventurer amb aquets nom." << endl;
+			return;
+		}
+		string nouNom = llegirParaula("Nou nom (una paraula: )");
+		if (gremi.modificarNomAventurer(nom, nouNom)) {
+			cout << "Aventurer modificat." << endl;
+		}
+	}
+
+	void menuObjectes() {
+		int opcio = -1;
+		while (opcio != 0) {
+			cout << endl << "Objectes" << endl;
+			cout << "1. Afegir objecte a un aventurer" << endl;
+			cout << "2. Treure objecte d'un aventurer" << endl;
+			cout << "3. Utilitzar pocio" << endl;
+			cout << "0. Tornar" << endl;
+			opcio = llegirEnter("Opcio: ", 0, 3);
+			cout << endl
+
+			if (opcio == 1) {
+				afegirObjecte();
+			}
+			else if (opcio == 2) {
+				treureObjecte();
+			}else if (opcio == 3) {
+				utilitzarPocio();
+			}
+		}
+	}
+
+	void afegirObjecte() {
+		Aventurer* a = gremi.buscarAventurer(llegirParaula("Aventurer: "));
+		if (a == 0) {
+			cout << "No hi ha cap aventurer amb aquest nom." << endl;
+			return;
+		}
+		if (a->getNumObjectes() >= 5) {
+			cout << a->getNom() << "ja porta 5 objectes (maxim)." << endl;
+			return;
+		}
+		string nomObjecte = llegirParaula("Nom de l'objecte (una paraula): ");
+		int tipus = llegirEnter("Tipus (1. Arma 2. Pocio 3. Amulet): ", 1, 3);
+		string tipusText = "arma";
+		int bonus;
+		if (tipus == 2) {
+			tipusText = "pocio";
+			bonus = llegirEnter("Vida que recupera(1-50): ", 1, 50);
+		}
+		else {
+			if (tipus == 3) {
+				tipusText = "amulet";
+				bonus = llegirEnter("Bonus de poder (0-50): ", 0, 50);
+			}
+		}
+		a->afegirObjecte(Objecte(nomObjecte, tipusText, bonus));
+		cout << a->getNom() << " s'ha equipat" << nomObjecte << "(+" << bonus << "). Nou poder de " << a->getNom() << ": " << a->calcularPoder() << "." << endl;
+	}
+
+	void treureObjete() {
+		Aventurer* a = gremi.buscarAventurer(llegirParaula("Aventurer: "));
+		if (a == 0) {
+			cout << "No hi ha cap aventurer amb aquest nom." << endl;
+			return;
+		}
+		if (a->eliminarObjecte(llegirParaula("Nom de l'objecte: "))) {
+			cout << "Objecte retirat." << endl;
+		}
+		else {
+			cout << "ERROR:" << a->getNom() << " no porta aquest objecte." << endl;
+		}
+	}
+
+	void utilitzarPocio() {
+		Aventurer* a = gremi.buscarAventurer(llegirParaula("Aventurer: "));
+		if (a == 0) {
+			cout << "No hi ha cap aventurer amb aquest nom." << endl;
+			return;
+		}
+		if (a->getVida() == 100) {
+			cout << a->getNom() << "ja te la vida al maxim. No cal gastar la pocio." << endl;
+			return;
+		}
+		int recuperada = a->utilitzarPocio();
+		if (recuperada == 0) {
+			cout << "ERROR: " << a->getNom() << " no porta cap pocio." << endl;
+		}
+		else {
+			cout << a->getNom() << " recupera" << recuperada << " de vida (" << a->getVida() << "/100)." << endl;
+		}
+	}
+
+	void menuGrups() {
+		int opcio = -1;
+		while (opcio != 0) {
+			cout << endl << "Grups" << endl;
+			cout << "1. Crear grup" << endl;
+			cout << "2. Afegir membre" << endl;
+			cout << "3. Treure membre" << endl;
+			cout << "4. Llistar grups" << endl;
+			cout << "5. Eliminar grup" << endl;
+			cout << "0. Tornar" << endl;
+			opcio = llegirEnter("Opcio: ", 0, 5);
+			cout << endl;
+
+			if (opcio == 1) {
+				string nom = llegirParaula("Nom del nou grup(una paraula): ");
+				if (gremi.crearGremi(nom)) {
+					cout << "Grup " << nom << " creat (0/4 membres)." << endl;
+				}
+			}
+			else if (opcio == 2) {
+				string nomGrup = llegirParaula("Grup: ");
+				string nomAventurer = llegirParaula("Aventurer a treure: ");
+				if (gremi.treureMembre(nomGrup, nomAventurer)) {
+					cout << nomAventurer << " ha deixat el grup" << nomGrup << "." << endl;
+				}
+			}
+			else if (opcio == 4) {
+				gremi.llistarGrup();
+			}
+			else if (opcio == 5) {
+				if (gremi.eliminarGrup(llegirParaula("Grup a eliminar: "))) {
+					cout << "Grup eliminat. Els seus aventurers continuen al gremi." << endl;
+				}
+			}
+		}
+	}
+
 	Joc() :
 		jugador("nomJugador"),
 		gremi(500, "nomGremi") {
