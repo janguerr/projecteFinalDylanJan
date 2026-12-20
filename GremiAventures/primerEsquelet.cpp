@@ -30,7 +30,7 @@ public:
 	}
 
 	void mostrar() {
-		cout << nom << "(+" << bonusPoder << ")" << endl;
+		cout << nom << "(+" << bonusPoder << ")";
 	}
 };
 
@@ -48,7 +48,7 @@ private:
 protected:
 	int bonusObjectes() {
 		int total = 0;
-		for (Objectes& o : objectes) {
+		for (Objecte& o : objectes) {
 			if (o.getTipus() != "pocio") {
 				total += o.getBonusPoder();
 			}
@@ -60,7 +60,7 @@ protected:
 	}
 
 public:
-	Aventurer(string nom)
+	Aventurer(string nom, int nivell = 1)
 		:nom(nom),
 		nivell(nivell),
 		vida(100),
@@ -75,29 +75,27 @@ public:
 
 	virtual int calcularPoder() = 0;
 	virtual string getTipus() = 0;
-	virtual string mostrarAtac() = 0;
+	virtual void mostrarAtac() = 0;
 	
 	virtual void mostrarInfo() {
 		if (vida < 100) {
 			cout << ", vida " << vida << "/100";
-		}if (enGrup) {
+		}
+		if (enGrup) {
 			cout << ", grup " << nomGrup << ".";
 		}
 		else {
 			cout << ", sense grup.";
 		}
-	
-		int numeroObjectes = 0;
-		for (Objectes & 0 : objectes) {
-			if (numeroObjectes == 0) {
-				cout << "Porta: ";
-			}
-			else {
-				cout << ",";
-				o.mostrar();
-				numeroObjectes++;
-				cout << endl;
-			}
+
+		bool primer = true;
+		for (Objecte& o : objectes) {
+			cout << (primer ? "Porta: " : ", ");
+			o.mostrar();
+			primer = false;
+		}
+		if (!primer) {
+			cout << endl;
 		}
 		
 	}
@@ -133,7 +131,7 @@ public:
 
 	int getNumObjectes(){
 		int numeroObjectes = 0;
-		for (Objecte & 0 : objectes) {
+		for (Objecte & o : objectes) {
 			if (o.getNom() != "") {
 				numeroObjectes++;
 			}
@@ -141,8 +139,8 @@ public:
 		return numeroObjectes;
 	}
 
-	void setNom(strin nouNom) {
-		nou = nouNom;
+	void setNom(string nouNom) {
+		nom = nouNom;
 	}
 
 	void entrarGrup(string nouGrup) {
@@ -157,13 +155,13 @@ public:
 
 	bool afegirObjecte(Objecte objecte) {
 		if (getNumObjectes() >= 5) {
-			retrun false;
+			return false;
 		}
 		objectes.push_back(objecte);
 		return true;
 	}
 
-	bool eliminarObjecte(strin nomObjecte) {
+	bool eliminarObjecte(string nomObjecte) {
 		vector<Objecte> queden;
 		bool trobat = false;
 		for (Objecte& o : objectes) {
@@ -178,7 +176,7 @@ public:
 		return trobat;
 	}
 
-	void utilitzarPocio() {
+	int utilitzarPocio() {
 		vector<Objecte> queden;
 		int recuperada = 0;
 		bool gastada = false;
@@ -200,7 +198,7 @@ public:
 		return recuperada;
 	}
 
-	void guanyarExperiencia(float exp) {
+	bool guanyarExperiencia(float exp) {
 		experiencia += exp;
 		bool haPujat = false;
 		while (nivell < 6 && experiencia >= nivell *30) {
@@ -237,7 +235,7 @@ public:
 		return "Guerrer";
 	}
 
-	string mostrarAtac() override {
+	void mostrarAtac() override {
 		cout<< "Ataca amb la seva forca " << calcularPoder();
 	}
 
@@ -248,7 +246,7 @@ public:
 
 	void pujarNivell() override{
 		Aventurer::pujarNivell();
-		forca = atributSegonsNivell(),
+		forca = atributSegonsNivell();
 	}
 };
 
@@ -270,18 +268,18 @@ public:
 		return "Mag";
 	}
 
-	string descripcioAtac() override {
+	void mostrarAtac() override {
 		cout << "Llanca un encanteri " << calcularPoder() << endl;
 	}
 
 	void mostrarInfo() override {
-		cout << "Mag " << getNom() << "| Nivell: " << getNivell() << " | Mana: " << forca << " | Poder: " << calcularPoder() << endl;
+		cout << "Mag " << getNom() << "| Nivell: " << getNivell() << " | Mana: " << mana << " | Poder: " << calcularPoder() << endl;
 		Aventurer::mostrarInfo();
 	}
 
 	void pujarNivell() override {
 		Aventurer::pujarNivell();
-		mana = atributSegonsNivell(),
+		mana = atributSegonsNivell();
 	}
 };
 
@@ -303,17 +301,17 @@ public:
 		return "Arquer";
 	}
 
-	string descripcioAtac() override {
+	void mostrarAtac() override {
 		cout << "Dispara amb precisio " << calcularPoder() << endl;
 	}
 
 	void mostrarInfo() override {
-		cout << "Arquer " << getNom() << "| Nivell: " << getNivell() << " | Precisio: " << forca << " | Poder: " << calcularPoder() << endl;
+		cout << "Arquer " << getNom() << "| Nivell: " << getNivell() << " | Precisio: " << precisio << " | Poder: " << calcularPoder() << endl;
 		Aventurer::mostrarInfo();
 	}
 	void pujarNivell() override {
 		Aventurer::pujarNivell();
-		precisio = atributSegonsNivell(),
+		precisio = atributSegonsNivell();
 	}
 
 };
@@ -365,7 +363,6 @@ public:
 
 	void completar() {
 		estat = "Completada";
-		return true;
 	}
 
 	bool estaDisponible() {
@@ -377,7 +374,7 @@ public:
 	}
 
 	void mostrar() {
-		cout << "Nom: " << nom << " | Dificultat: " << dificultat << " | Recompensa: " << recompensaOr << " d'or i " << recompensExp << " XP[" << estat << "]" << endl;
+		cout << "Nom: " << nom << " | Dificultat: " << dificultat << " | Recompensa: " << recompensaOr << " d'or i " << recompensaExp << " XP[" << estat << "]" << endl;
 	}
 };
 
@@ -385,7 +382,7 @@ public:
 class Grup {
 private:
 	string nom;
-	vector<Aventurer> membres;
+	vector<Aventurer*> membres;
 	Missio* missio;
 
 public:
@@ -461,7 +458,6 @@ public:
 	}
 
 	int calcularPoderTotal() {
-		int poderTotal = 0;
 		int poderTotal = 0;
 		for (Aventurer* p : membres) {
 			Aventurer& a = *p;               
@@ -548,9 +544,9 @@ class Gremi {
 private:
 	string nom;
 	int orGremi;
-	vector<Aventurer> aventurers;
-	vector<Grup> grups;
-	vector<Missio> missions;
+	vector<Aventurer*> aventurers;
+	vector<Grup*> grups;
+	vector<Missio*> missions;
 
 	void eliminarMorts() {
 		vector<Aventurer*> vius;
@@ -672,15 +668,6 @@ public:
 		return 0;
 	}
 
-	Grup* buscarGrup(string nomGrup) {
-		for (int i = 0; i < (int)grups.size(); i++) {
-			if (grups[i]->getNom() == nomG) {
-				return grups[i];
-			}
-		}
-		return nullptr;
-	}
-
 	bool afegirMembre(string nomGrup, string nomAventurer) {
 		Grup* g = buscarGrup(nomGrup);
 		Aventurer* a = buscarAventurer(nomAventurer);
@@ -737,7 +724,6 @@ public:
 		cout << nomAventurer << " ha deixat el gremi. Es recuperen 25 d'or." << endl;
 		return true;
 	}
-}
 
 	void mostrarRanquing() {
 		if (getNumAventurers() == 0) {
@@ -1003,8 +989,8 @@ public:
 	}
 
 	bool confirmar(string pregunta) {
-		string resposta = llegirText(pregunta + " (s/n) ");
-		return resposta == "s" || resposta "S";
+		string resposta = llegirParaula(pregunta + " (s/n) ");
+		return resposta == "s" || resposta == "S";
 	}
 
 	void menuAventurers() {
@@ -1028,13 +1014,13 @@ public:
 				gremi.llistarAventurers();
 			}
 			else if (opcio == 3) {
-				gremi.buscarAventurer();
+				buscarAventurer();
 			}
 			else if (opcio == 4) {
-				gremi.modificarAventurer();
+				modificarAventurer();
 			}
 			else if (opcio == 5) {
-				gremi.eliminarAventurer(llegirParaula("Nom de l'aventuirer: ");
+				gremi.eliminarAventurer(llegirParaula("Nom de l'aventuirer: "));
 			}
 			else if (opcio == 6) {
 				gremi.mostrarRanquing();
@@ -1045,7 +1031,7 @@ public:
 
 	void reclutar() {
 		cout << "Reclutar aventurer (cost: 50 d'or)" << endl;
-		int tipus = llegirEnter("Tipus(1. Guerrer 2. Mag 3. Arquer):"1, 3);
+		int tipus = llegirEnter("Tipus(1. Guerrer 2. Mag 3. Arquer):",1, 3);
 		string nom = llegirParaula("Nom(una paraula)");
 
 		Aventurer* nou = 0;
@@ -1054,6 +1040,9 @@ public:
 		}
 		else if (tipus == 2) {
 			nou = new Mag(nom);
+		}
+		else if (tipus == 3) {
+			nou = new Arquer(nom);
 		}
 		string tipusText = nou->getTipus();
 		int poder = nou->calcularPoder();
@@ -1073,9 +1062,9 @@ public:
 		}
 	}
 
-	void buscarAventurer() {
+	void modificarAventurer() {
 		string nom = llegirParaula("Nom de l'aventurer: ");
-		Aventurer* a = gremi.busacarAventurer(nom);
+		Aventurer* a = gremi.buscarAventurer(nom);
 		if (a == 0) {
 			cout << "No hi ha cap aventurer amb aquets nom." << endl;
 			return;
@@ -1095,13 +1084,13 @@ public:
 			cout << "3. Utilitzar pocio" << endl;
 			cout << "0. Tornar" << endl;
 			opcio = llegirEnter("Opcio: ", 0, 3);
-			cout << endl
+			cout << endl;
 
 			if (opcio == 1) {
 				afegirObjecte();
 			}
 			else if (opcio == 2) {
-				treureObjecte();
+				treureObjete();
 			}else if (opcio == 3) {
 				utilitzarPocio();
 			}
@@ -1126,11 +1115,12 @@ public:
 			tipusText = "pocio";
 			bonus = llegirEnter("Vida que recupera(1-50): ", 1, 50);
 		}
-		else {
-			if (tipus == 3) {
+		else if (tipus == 3) {
 				tipusText = "amulet";
 				bonus = llegirEnter("Bonus de poder (0-50): ", 0, 50);
-			}
+		}
+		else {
+			bonus = llegirEnter("Bonus de poder (0-50): ", 0, 50);
 		}
 		a->afegirObjecte(Objecte(nomObjecte, tipusText, bonus));
 		cout << a->getNom() << " s'ha equipat" << nomObjecte << "(+" << bonus << "). Nou poder de " << a->getNom() << ": " << a->calcularPoder() << "." << endl;
@@ -1184,17 +1174,25 @@ public:
 
 			if (opcio == 1) {
 				string nom = llegirParaula("Nom del nou grup(una paraula): ");
-				if (gremi.crearGremi(nom)) {
+				if (gremi.crearGrup(nom)) {
 					cout << "Grup " << nom << " creat (0/4 membres)." << endl;
 				}
 			}
 			else if (opcio == 2) {
 				string nomGrup = llegirParaula("Grup: ");
-				string nomAventurer = llegirParaula("Aventurer a treure: ");
-				if (gremi.treureMembre(nomGrup, nomAventurer)) {
-					cout << nomAventurer << " ha deixat el grup" << nomGrup << "." << endl;
+				string nomAventurer = llegirParaula("Aventurer a afegir: ");
+				if (gremi.afegirMembre(nomGrup, nomAventurer)) {
+					cout << nomAventurer << " s'ha unit al grup " << nomGrup << "." << endl;
 				}
 			}
+			else if (opcio == 3) {
+				string nomGrup = llegirParaula("Grup: ");
+				string nomAventurer = llegirParaula("Aventurer a treure: ");
+				if (gremi.treureMembre(nomGrup, nomAventurer)) {
+					cout << nomAventurer << " ha deixat el grup " << nomGrup << "." << endl;
+				}
+			}
+
 			else if (opcio == 4) {
 				gremi.llistarGrup();
 			}
@@ -1220,7 +1218,7 @@ public:
 			cout << endl;
 
 			if (opcio == 1) crearMissio();
-			else if (opcio == 2) buscarMissions();
+			else if (opcio == 2) buscarMissio();
 			else if (opcio == 3) {
 				string nomGrup = llegirParaula("Grup: ");
 				string nomMissio = llegirParaula("Missio: ");
@@ -1249,14 +1247,14 @@ public:
 		string nom = llegirParaula("Nom de la missio (una paraula): ");
 		int dificultat = llegirEnter("Dificultat (1- 1000):", 1, 1000);
 		int recompensaOr = llegirEnter("Recompensa en or (1-1000):", 1, 1000);
-		int recompensaExp = llegirEnter("Recompensa en XP (1-500):" 1, 500);
+		int recompensaExp = llegirEnter("Recompensa en XP (1-500):", 1, 500);
 		if (gremi.crearMissio(nom, dificultat, recompensaOr, recompensaExp)) {
 			cout << "Missio" << nom << " creada." << endl;
 		}
 	}
 
 	void buscarMissio() {
-		int criteri = llegirEnter("Buscar per(1. Nom 2. Estat): " 1, 2);
+		int criteri = llegirEnter("Buscar per(1. Nom 2. Estat): ", 1, 2);
 		if (criteri == 1) {
 			Missio* m = gremi.buscarMissio(llegirParaula("Nom de la missio: "));
 			if (m == 0) {
@@ -1267,7 +1265,7 @@ public:
 			}
 		}
 		else {
-			int e = llegirEnter("Estat (1. Disponible 2. Assignada 3. Completada 4. Fallida):" 1, 4);
+			int e = llegirEnter("Estat (1. Disponible 2. Assignada 3. Completada 4. Fallida):", 1, 4);
 			if (e == 1) {
 				gremi.buscarMissionsPerEstat("Disponible");
 			}
@@ -1337,6 +1335,6 @@ public:
 
 int main() {
 	Joc joc;
-	joc.executar;
+	joc.executar();
 	return 0;
 }
