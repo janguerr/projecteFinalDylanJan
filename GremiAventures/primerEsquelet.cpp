@@ -983,45 +983,28 @@ private:
 
 public:
 
-	string llegirText(string pregunta) {
+	string llegirParaula(string pregunta) {
 		string text;
 		cout << pregunta;
-		getLine(cin, text);
+		cin >> text;
 		return text;
 	}
 
 	int llegirEnter(string pregunta, int minim, int maxim) {
-		while (true) {
-			string text = llegirText(pregunta);
-			bool esNumero = true;
-			int valor = 0;
-
-			if (text == "" || (int)text.size() > 6) {
-				esNumero = false;
-			}
-			for (int i = 0; i < (int)text.size(); i++) {
-				if (text[i] >= '0' && text[i] <= '9') {
-					valor = valor * 10 + (text[i] - '0');
-				}
-				else {
-					esNumero = false;
-				}
-			}
-			if (esNumero && valor >= minim && valor <= maxim) {
-				return valor;
-			}
+		int valor;
+		cout << pregunta;
+		cin >> valor;
+		while (valor < minim || valor > maxim) {
 			cout << "Valor no valid. Ha de ser entre " << minim << " i " << maxim << "." << endl;
+			cout << pregunta;
+			cin >> valor;
 		}
+		return valor;
 	}
 
 	bool confirmar(string pregunta) {
 		string resposta = llegirText(pregunta + " (s/n) ");
-		if (resposta == "s" || resposta "S") {
-			return true;
-		}
-		else {
-			return false;
-		}
+		return resposta == "s" || resposta "S";
 	}
 
 	void menuAventurers() {
@@ -1355,4 +1338,5 @@ public:
 int main() {
 	Joc joc;
 	joc.executar;
+	return 0;
 }
